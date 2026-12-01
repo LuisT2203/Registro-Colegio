@@ -1,16 +1,19 @@
-# Etapa 1: Compilación
-FROM maven:3.8.5-openjdk-17 AS build
-COPY . .
-RUN mvn clean package -DskipTests
+# Etapa 1: compila el jar. Las pruebas de este proyecto levantan el contexto
+# completo y necesitan la base, así que el build de la imagen las omite.
+FROM maven:3.9-eclipse-temurin-17 AS build
+ENV MAVEN_ARGS=
+WORKDIR /app
+COPY pom.xml .
+RUN mvn -q dependency:go-offline
+COPY src src
+RUN mvn -q package -DskipTests
 
-# Etapa 2: Ejecución
-FROM openjdk:17.0.1-jdk-slim
-# Instalar las dependencias necesarias
-RUN apt-get update && apt-get install -y \
-    libfreetype6 \
-    fontconfig \
-    && apt-get clean
-
-COPY --from=build /target/Registro_Colegio-0.0.1-SNAPSHOT.jar Registro.jar
+# Etapa 2: imagen mínima. JasperReports necesita fuentes para los PDF.
+FROM eclipse-temurin:17-jre
+RUN apt-get update && apt-get install -y --no-install-recommends \
+      libfreetype6 fontconfig \
+    && rm -rf /var/lib/apt/lists/*
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-jar", "Registro.jar"]
+ENTRYPOINT ["java", "-jar", "app.jar", "--spring.profiles.active=prod"]
