@@ -18,22 +18,18 @@
 -- ---------------------------------------------------------------
 -- LIMPIEZA DE DATOS EXISTENTES
 -- ---------------------------------------------------------------
--- MySQL exige desactivar las claves foráneas para truncar tablas
--- referenciadas. Solo acepta 0 y 1: ON/OFF no son válidos.
-SET FOREIGN_KEY_CHECKS = 0;
-
-TRUNCATE TABLE ingreso_personal;
-TRUNCATE TABLE salidas;
-TRUNCATE TABLE encargo;
-TRUNCATE TABLE padre_alumna;
-TRUNCATE TABLE padre_apoderado;
-TRUNCATE TABLE alumna;
-TRUNCATE TABLE trabajador;
-TRUNCATE TABLE usuario;
-DELETE FROM persona WHERE id_persona >= 1;
--- ROL no se trunca (ADMIN y USER deben existir)
-
-SET FOREIGN_KEY_CHECKS = 1;
+-- v2 (2026-12-01): sin SET FOREIGN_KEY_CHECKS, para que cualquier
+-- cliente lo importe sin rechazar la sentencia. Se borra de hijo a padre.
+DELETE FROM ingreso_personal;
+DELETE FROM salidas;
+DELETE FROM encargo;
+DELETE FROM padre_alumna;
+DELETE FROM padre_apoderado;
+DELETE FROM alumna;
+DELETE FROM trabajador;
+DELETE FROM usuario;
+DELETE FROM persona;
+-- ROL no se borra (ADMIN y USER deben existir)
 
 -- Los roles son fijos y el seed los necesita para los usuarios.
 INSERT IGNORE INTO rol (nombre_rol) VALUES ('ADMIN'), ('USER');
