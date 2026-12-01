@@ -32,7 +32,9 @@ DELETE FROM persona;
 -- ROL no se borra (ADMIN y USER deben existir)
 
 -- Los roles son fijos y el seed los necesita para los usuarios.
-INSERT IGNORE INTO rol (nombre_rol) VALUES ('ADMIN'), ('USER');
+-- DELETE + INSERT para que no queden duplicados si se corre dos veces.
+DELETE FROM rol;
+INSERT INTO rol (nombre_rol) VALUES ('ADMIN'), ('USER');
 
 ALTER TABLE persona AUTO_INCREMENT = 1;
 ALTER TABLE ingreso_personal AUTO_INCREMENT = 1;
@@ -155,7 +157,7 @@ INSERT INTO temp_encargos (encargo) VALUES
 DELIMITER $$
 
 DROP PROCEDURE IF EXISTS SeedData$$
-CREATE PROCEDURE SeedData()
+CREATE PROCEDURE SeedData() SQL SECURITY INVOKER
 BEGIN
     DECLARE done INT DEFAULT 0;
     DECLARE v_grado_num, v_i, v_j, v_student_count, v_worker_count, v_parent_count INT DEFAULT 0;
