@@ -6,6 +6,7 @@ import java.util.stream.Collectors;
 
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -64,8 +65,21 @@ public class UsuarioController {
 	@Autowired
 	private PasswordEncoder passwordEncoder;
 
+	/** En la demo los usuarios son fijos: nadie cambia claves ni altas. */
+	@Value("${app.demo:false}")
+	private boolean demo;
+
+	private ResponseEntity<?> demoFija() {
+		return new ResponseEntity<>(MensajeResponse.builder()
+				.mensaje("En la demo los usuarios son fijos").object(null).build(),
+				HttpStatus.BAD_REQUEST);
+	}
+
 	@PostMapping(path = "/save", consumes = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<?> saveUsuario(@RequestBody UsuarioDTO usuarioDTO) {
+		if (demo) {
+			return demoFija();
+		}
 		try {
 			Usuario usu1 = serviceU.addUsuario(usuarioDTO);
 			UsuarioDTO usudto = mapper.map(usu1, UsuarioDTO.class);
@@ -116,6 +130,9 @@ public class UsuarioController {
 
 	@PutMapping(value = "/updateUsuario", consumes = MediaType.APPLICATION_JSON_VALUE)
 	public ResponseEntity<?> actualizar(@RequestBody UsuarioDTO bean) {
+		if (demo) {
+			return demoFija();
+		}
 		try {
 			Usuario usu = mapper.map(bean, Usuario.class);
 			if (bean.getId_rol() != null) {
@@ -140,6 +157,9 @@ public class UsuarioController {
 
 	@DeleteMapping("/eliminarUsuario/{id}")
 	public ResponseEntity<?> delete(@PathVariable("id") int id) {
+		if (demo) {
+			return demoFija();
+		}
 		try {
 			Usuario usu = serviceU.listarId(id);
 			if (usu.getId() == null) {
@@ -163,8 +183,11 @@ public class UsuarioController {
 		try {
 			this.authenticationManager.authenticate(
 					new UsernamePasswordAuthenticationToken(loginDTO.getUsuario(), loginDTO.getClave()));
+
 			UserDetails userDetails = this.userDetailsService.loadUserByUsername(loginDTO.getUsuario());
+
 			Usuario usuario = usuRepo.findByUsuario(loginDTO.getUsuario()).orElse(null);
+			
 			String tipo = usuario != null && usuario.getRol() != null ? usuario.getRol().getNombre_rol().toLowerCase() : "user";
 			String jwt = this.jwtUtilService.generateToken(userDetails, tipo);
 			String refreshToken = this.jwtUtilService.generateRefreshToken(userDetails, tipo);
