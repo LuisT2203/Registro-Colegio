@@ -15,6 +15,10 @@
 -- O desde el cliente:  SOURCE seed_data.sql;
 -- ================================================================
 
+-- MySQL no adivina la codificación del archivo: sin esto los grados se
+-- guardan como "1Â°". Aplica igual desde la CLI o desde phpMyAdmin.
+SET NAMES utf8mb4;
+
 -- ---------------------------------------------------------------
 -- LIMPIEZA DE DATOS EXISTENTES
 -- ---------------------------------------------------------------
